@@ -16,17 +16,13 @@
   "require": {
     "silverstripe/framework": "^5.0"
   },
-  "require-dev": {
-
-  },
+  "require-dev": {},
   "autoload": {
     "psr-4": {
       "Sunnysideup\\FuzzyPartialMatchFilter\\": "src/"
     }
   },
-  "extra": {
-
-  },
+  "extra": {},
   "minimum-stability": "dev",
   "prefer-stable": true,
   "authors": [
