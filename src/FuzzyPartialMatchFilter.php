@@ -78,7 +78,7 @@ class FuzzyPartialMatchFilter extends SearchFilter
     {
         $this->model = $query->applyRelation($this->relation);
         $searchForFragments = $this->searchForFragments($this->getDbName(), $this->getValue());
-        $string = "(" . $searchForFragments . ") OR SOUNDEX('" . $this->getValue() . "') = SOUNDEX(" . $this->getDbName() . ")";
+        $string = "(" . $searchForFragments . ") OR SOUNDEX(" . DB::get_conn()->quoteString($this->getValue()) . ") = SOUNDEX(" . $this->getDbName() . ")";
         return $query->where($string);
     }
 
@@ -86,7 +86,7 @@ class FuzzyPartialMatchFilter extends SearchFilter
     {
         $this->model = $query->applyRelation($this->relation);
         $searchForFragments = $this->searchForFragments($this->getDbName(), $this->getValue(), true);
-        $string = "(" . $searchForFragments . ") AND SOUNDEX('" . $this->getValue() . "') != SOUNDEX(" . $this->getDbName() . ")";
+        $string = "(" . $searchForFragments . ") AND SOUNDEX(" . DB::get_conn()->quoteString($this->getValue()) . ") != SOUNDEX(" . $this->getDbName() . ")";
         return $query->where($string);
     }
 
@@ -103,7 +103,7 @@ class FuzzyPartialMatchFilter extends SearchFilter
         $chunkSize = $this->config()->get('min_chunk_length') ?: 3;
         $matchPercentage = $this->config()->get('min_chunk_match_percentage') ?: 0.75;
         if (strlen($value) < ($chunkSize + 1)) {
-            return "($dbName) LIKE '%$value%'";
+            return "($dbName) LIKE " . DB::get_conn()->quoteString('%' . $value . '%');
         }
         for ($i = 0; $i <= strlen($value) - $chunkSize; $i++) {
             $chunks[] = substr($value, $i, $chunkSize);
@@ -111,7 +111,7 @@ class FuzzyPartialMatchFilter extends SearchFilter
 
         // Build the SQL condition to match chunks in the database field
         $chunkConditions = array_map(function ($chunk) use ($dbName) {
-            return "($dbName) LIKE '%$chunk%'";
+            return "($dbName) LIKE " . DB::get_conn()->quoteString('%' . $chunk . '%');
         }, $chunks);
 
         // Combine the conditions and calculate the percentage match
