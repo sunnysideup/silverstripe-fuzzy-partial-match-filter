@@ -43,3 +43,8 @@ Sunnysideup\FuzzyPartialMatchFilter\FuzzyPartialMatchFilter:
   min_chunk_length: 2
   min_chunk_match_percentage: 0.3
 ```
+
+## Outstanding issues (Silverstripe 6 review)
+
+- src/FuzzyPartialMatchFilter.php: LIKE wildcards (`%`, `_`) in user input are not escaped, so users can alter match behaviour; low severity.
+- src/FuzzyPartialMatchFilter.php: array filter values are not supported (string type hint on `searchForFragments()`); low severity.

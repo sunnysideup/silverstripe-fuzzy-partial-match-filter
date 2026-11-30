@@ -5,7 +5,6 @@ namespace Sunnysideup\FuzzyPartialMatchFilter;
 use SilverStripe\ORM\Filters\SearchFilter;
 use SilverStripe\ORM\DataQuery;
 use SilverStripe\ORM\DB;
-use InvalidArgumentException;
 
 /**
  * Matches textual content with a LIKE '%keyword%' construct.
@@ -18,6 +17,7 @@ class FuzzyPartialMatchFilter extends SearchFilter
     }
 
     private static int $min_chunk_length = 3;
+
     private static float $min_chunk_match_percentage = 0.6;
 
 
@@ -94,9 +94,10 @@ class FuzzyPartialMatchFilter extends SearchFilter
 
     public function isEmpty()
     {
-        return $this->getValue() === [] || $this->getValue() === null || $this->getValue() === '';
+        return in_array($this->getValue(), [[], null, ''], true);
     }
-    function searchForFragments(string $dbName, string $value, ?bool $negate = false): ?string
+
+    public function searchForFragments(string $dbName, string $value, ?bool $negate = false): ?string
     {
         // Break the value into 3-character chunks
         $chunks = [];
@@ -110,9 +111,7 @@ class FuzzyPartialMatchFilter extends SearchFilter
         }
 
         // Build the SQL condition to match chunks in the database field
-        $chunkConditions = array_map(function ($chunk) use ($dbName) {
-            return "($dbName) LIKE " . DB::get_conn()->quoteString('%' . $chunk . '%');
-        }, $chunks);
+        $chunkConditions = array_map(fn($chunk) => "($dbName) LIKE " . DB::get_conn()->quoteString('%' . $chunk . '%'), $chunks);
 
         // Combine the conditions and calculate the percentage match
         $totalChunks = count($chunks);
